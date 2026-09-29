@@ -35,14 +35,29 @@ def config_path() -> Path:
     return Path(__file__).resolve().parent.parent / "config.toml"
 
 
-def load_config() -> dict:
-    f = config_path()
+def local_config_path() -> Path:
+    """Untracked overrides — API keys go here, never in the committed config.toml."""
+    return Path(__file__).resolve().parent.parent / "config.local.toml"
+
+
+def _read_toml(f: Path) -> dict:
     if not f.is_file() or tomllib is None:
         return {}
     try:
         return tomllib.loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def load_config() -> dict:
+    """config.toml, with config.local.toml merged over it one section deep."""
+    cfg = _read_toml(config_path())
+    for k, v in _read_toml(local_config_path()).items():
+        if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+            cfg[k] = {**cfg[k], **v}
+        else:
+            cfg[k] = v
+    return cfg
 
 
 def _build(name: str, cfg: dict) -> Provider:

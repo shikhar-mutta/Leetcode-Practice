@@ -32,3 +32,6 @@ lcagent/data/session.json
 # git already versions the originals, so committing these just bloats history.
 lcagent/data/tracker_backups/
 lcagent/data/notes_backups/
+
+# API keys — never commit
+lcagent/config.local.toml

@@ -53,7 +53,7 @@ class ArchiverAgent(Agent):
         try:
             dest_dir.mkdir(parents=True, exist_ok=True)
             for f in (pp.solution, pp.driver, pp.input, pp.expected, pp.problem):
-                if f is pp.problem and not f.is_file():
+                if f == pp.problem and not f.is_file():
                     continue                            # optional; never _debug.txt
                 shutil.copy2(f, dest_dir / f.name)
                 copied.append(f.name)

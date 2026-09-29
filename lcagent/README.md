@@ -212,6 +212,44 @@ Bare **Enter** redisplays the menu. The header shows the loaded problem and
 whether a model provider is live. The session is saved to
 `lcagent/data/session.json`, so restarting resumes on the same problem.
 
+### 1.5 How to run test cases
+
+There are two different things called "tests" here.
+
+**Your solution's test cases** (`<id>_input.txt` vs `<id>_expected.txt`) are run
+by the verifier:
+
+```bash
+python3 -m lcagent run 2859      # compile, run every case, show per-case PASS/FAIL
+python3 -m lcagent run           # same, on the problem already loaded
+./run.sh 2859                    # the original shell script, from the repo root
+```
+
+**The agent system's own self-test** checks that each of the fifteen agents
+works correctly:
+
+```bash
+python3 -m lcagent selftest                    # all fifteen agents
+python3 -m lcagent selftest verifier scorer    # only the named agents
+python3 -m lcagent selftest -v                 # also list the passing checks
+```
+
+Agent names: `verifier statement scorer classifier archiver tracker committer
+fetcher driver-repair solver debugger improver notes reporter master`.
+
+The self-test runs in a scratch copy of the repo in a temp directory, with the
+network off and the model replaced by a scripted fake, so it is free, offline
+and cannot change your tracker, notes, archive or git history. It ends with an
+`isolation` section that confirms your real files are unchanged. Exit code is 0
+when every check passes and 1 otherwise. It takes a few minutes, because it
+compiles a lot of C++.
+
+Because the model is faked, the five model agents (driver-repair, solver,
+debugger, improver, notes) are tested for wiring — prompts, retry loop, and
+verify-before-install — not for how good a real model's answers are.
+
+On some systems the command is `python3`, not `python`; on Windows use `python`.
+
 ---
 
 ## 2. Requirements

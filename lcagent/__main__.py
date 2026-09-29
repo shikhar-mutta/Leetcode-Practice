@@ -24,6 +24,9 @@ def main(argv: list[str] | None = None) -> int:
     if argv and argv[0] in ("setup", "doctor", "install"):
         from lcagent.bootstrap import main as setup_main
         return setup_main(argv[1:] if argv[0] != "doctor" else ["--check", *argv[1:]])
+    if argv and argv[0] == "selftest":
+        from lcagent.selftest import main as selftest_main
+        return selftest_main(argv[1:])
     master = MasterAgent()
     if argv:
         return master.one_shot(argv)

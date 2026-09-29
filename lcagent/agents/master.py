@@ -362,11 +362,12 @@ class MasterAgent(Agent):
         """Classify, archive, update the tracker, and optionally commit."""
         if not self._need_ctx(args):
             return
-        if self.ctx.report is None:
-            print(ui.info("running the tests first ..."))
-            self.verifier.run(self.ctx)
-            self._print_report()
-            print()
+        # Always re-verify: a report cached from an earlier `run` says nothing
+        # about edits made since, and everything below is gated on it.
+        print(ui.info("running the tests first ..."))
+        self.verifier.run(self.ctx)
+        self._print_report()
+        print()
         if not self.ctx.report.all_passed:
             print(ui.bad("tests are not passing — nothing was archived or recorded"))
             return
